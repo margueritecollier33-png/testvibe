@@ -109,7 +109,7 @@
   </footer>
  
   <script>
-    // Config Supabase : REMPLACE LES 2 LIGNES CI-DESSOUS
+    // Config Supabase : Remplace par tes véritables identifiants
     const SUPABASE_URL = 'https://fifbwomtrjgvivygxpaf.supabase.co';
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZpZmJ3b210cmpndml2eWd4cGFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc2NjM2MTMsImV4cCI6MjEwMzIzOTYxM30.88RTXm2iPV01xL0iSFzYOzx81t9KNOxG8RLvERFqMe4';
     
@@ -182,8 +182,8 @@
         const globalRatio = Math.round((totalBull / totalGlobal) * 100);
         const scoreEl = document.getElementById('sentiment-score');
         scoreEl.innerText = `${globalRatio}% Bullish`;
-        scoreEl.className = globalRatio >= 50 
-          ? "text-xl font-extrabold text-green-400 neon-text-green" 
+        scoreEl.className = globalRatio >= 50
+          ? "text-xl font-extrabold text-green-400 neon-text-green"
           : "text-xl font-extrabold text-rose-500";
       }
  
@@ -192,15 +192,20 @@
       }
     }
  
-    // Affichage texte du pays sélectionné
+    // Affichage texte du pays sélectionné avec émojis
     function updateRegionDisplay(name, code) {
       const stats = dbVotes[code] || { bull: 0, bear: 0 };
       const total = stats.bull + stats.bear;
+      
       if (total === 0) {
-        document.getElementById('selected-region').innerText = `${name} — No votes yet`;
+        document.getElementById('selected-region').innerText = `${name} — Pas encore de vote 😶`;
       } else {
         const ratio = Math.round((stats.bull / total) * 100);
-        document.getElementById('selected-region').innerText = `${name} — ${ratio}% Bullish (${total} votes)`;
+        const emoji = ratio >= 50 ? '🚀' : '🐻';
+        const vibeText = ratio >= 50 ? 'Bullish' : 'Bearish';
+        
+        document.getElementById('selected-region').innerText =
+          `${name} — ${emoji} ${ratio}% ${vibeText} (${total} vote${total > 1 ? 's' : ''})`;
       }
     }
  
@@ -230,4 +235,3 @@
   </script>
 </body>
 </html>
- 
