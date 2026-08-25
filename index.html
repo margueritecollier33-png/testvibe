@@ -130,21 +130,15 @@
         hover: { fill: '#8b5cf6', cursor: 'pointer' },
         selected: { fill: '#3b82f6' }
       },
-      series: {
-        regions: [{
-          attribute: 'fill',
-          legend: { show: false }
-        }]
-      },
       onRegionClick: function(event, code) {
-        selectedCountryCode = code;
+        selectedCountryCode = code.toUpperCase();
         const mapObj = map.mapData || map;
         selectedCountryName = (mapObj.regions && mapObj.regions[code]) ? mapObj.regions[code].config.name : code;
-        updateRegionDisplay(selectedCountryName, code);
+        updateRegionDisplay(selectedCountryName, selectedCountryCode);
       }
     });
  
-    // Charger les votes depuis Supabase
+    // Charger les votes depuis Supabase et appliquer les couleurs directement
     async function fetchVotes() {
       const { data, error } = await supabaseClient.from('votes').select('*');
       if (error) {
@@ -155,23 +149,30 @@
       dbVotes = {};
       let totalBull = 0;
       let totalBear = 0;
-      const colors = {};
+      const countryColors = {};
  
       data.forEach(row => {
-        dbVotes[row.country_code] = { bull: row.bullish_count, bear: row.bearish_count };
+        const code = row.country_code ? row.country_code.toUpperCase() : '';
+        if (!code) return;
+ 
+        dbVotes[code] = { bull: row.bullish_count, bear: row.bearish_count };
         totalBull += row.bullish_count;
         totalBear += row.bearish_count;
  
         const totalCountry = row.bullish_count + row.bearish_count;
         if (totalCountry > 0) {
           const ratio = (row.bullish_count / totalCountry) * 100;
-          colors[row.country_code] = ratio >= 50 ? '#22c55e' : '#f43f5e';
+          countryColors[code] = ratio >= 50 ? '#22c55e' : '#f43f5e'; // Vert ou Rouge
         }
       });
  
-      // Mettre à jour les couleurs sur la carte
-      if (map.series && map.series.regions && map.series.regions[0]) {
-        map.series.regions[0].setValues(colors);
+      // Appliquer les couleurs directement sur les régions SVG de la carte
+      if (map.regions) {
+        Object.keys(countryColors).forEach(code => {
+          if (map.regions[code]) {
+            map.regions[code].element.setStyle('fill', countryColors[code]);
+          }
+        });
       }
  
       // Calculer le total et le sentiment global
@@ -182,8 +183,8 @@
         const globalRatio = Math.round((totalBull / totalGlobal) * 100);
         const scoreEl = document.getElementById('sentiment-score');
         scoreEl.innerText = `${globalRatio}% Bullish`;
-        scoreEl.className = globalRatio >= 50
-          ? "text-xl font-extrabold text-green-400 neon-text-green"
+        scoreEl.className = globalRatio >= 50 
+          ? "text-xl font-extrabold text-green-400 neon-text-green" 
           : "text-xl font-extrabold text-rose-500";
       }
  
@@ -204,7 +205,7 @@
         const emoji = ratio >= 50 ? '🚀' : '🐻';
         const vibeText = ratio >= 50 ? 'Bullish' : 'Bearish';
         
-        document.getElementById('selected-region').innerText =
+        document.getElementById('selected-region').innerText = 
           `${name} — ${emoji} ${ratio}% ${vibeText} (${total} vote${total > 1 ? 's' : ''})`;
       }
     }
@@ -235,3 +236,4 @@
   </script>
 </body>
 </html>
+ 
